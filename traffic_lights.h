@@ -39,7 +39,7 @@ typedef struct {
 #define S3 19
 
 extern const pin_t pins[];
-volatile bool detected;
+extern volatile bool detected;
 
 typedef struct {
   uint pin;
@@ -47,13 +47,33 @@ typedef struct {
   volatile uint32_t end_ticks;
 } clock_state_t;
 
-void clear_memory(void);
-bool clock_callback(repeating_timer_t *rt);
-bool initialize_clock(void);
-void initialize_pins(void);
+// Check whether the timer should be active during this clock cycle
 bool check_timer_activation(clock_state_t *clock_state);
+
+// Clear the memory of the flip flops. Set detected = false
+void clear_memory(void);
+
+// The clock callback to be called every half clock cycle
+// Implements updates on falling edge of clock cycle
+bool clock_callback(repeating_timer_t *rt);
+
+// Initialize the clock with its callback and state variables
+bool initialize_clock(void);
+
+// Initialize the pins with their specifications defined in 
+// traffic_lights.c
+void initialize_pins(void);
+
+// Main program loop to be called by main
+void program_loop(void);
+
+// Sample the detected car. Updates global 'detected'
 void sample_detection(void);
+
+// Update the timer output based on the clock state
 void update_timer(clock_state_t *clock_state);
+
+// Update the output of s0 && detected
 void update_s0_detection(void);
 
 #endif
